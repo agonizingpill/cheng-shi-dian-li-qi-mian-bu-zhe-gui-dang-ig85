@@ -52,10 +52,13 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 |---|---|---|
 | 旗面与管护登记 | `/flag_archive` /flag_archive/return-flag | `frontend/src/pages/flag_archive.js` |
 | 折痕样条 | `/crease_samples` /crease_samples/capture-crease，/crease_samples/verify-crease | `frontend/src/pages/crease_samples.js` |
+| 盲测仲裁 | `/blind_tests` /blind_tests/open-blind-test，/blind_tests/submit-reading，/blind_tests/sign-reading | `frontend/src/pages/blind_tests.js` |
 | 旗面折态代表样 | `/fold_exemplars` /fold_exemplars/find-exemplar，/fold_exemplars/save-exemplar | `frontend/src/pages/fold_exemplars.js` |
 | 礼具归档移交 | `/storage_slips` /storage_slips/handoff-flag | `frontend/src/pages/storage_slips.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 AffinityPropagation。在标准化空间用 AffinityPropagation 搜索代表样，查询归入欧氏距离最近的代表簇。
+
+盲测单在两份读数到齐时，仅使用**其他旗面**的已签认样条拟合并持久化一次簇计划；并发交卷由盲测单行锁、槽位计数器和唯一约束去重，相同读数编号、测量人或幂等重试号重发不会新增读数。两份同簇时复核员可择一签认；异簇后第三份读数仍归入首次保存的簇，只有与第三份同簇的初测读数可签认，三簇各异则自动退回。未签认盲测读数会在折痕台账中对非复核员遮蔽，并被代表样参考池排除。
 
 旗面和读数为模拟记录。应用供文档移交使用，折痕样条无实际馆藏影像。
 

@@ -17,7 +17,14 @@ def serve():
         job = json.loads(item)
         status = {'owner': job['owner'], 'input': job['input']}
         try:
-            status.update(status='ready', result=calculate(job['input']))
+            existing_raw = broker.get(f"compute:{job['token']}")
+            existing = json.loads(existing_raw) if existing_raw else None
+            if existing and existing.get('status') == 'ready':
+                # Synchronous/domain workflows may have persisted the stable
+                # cluster plan before enqueueing a compatibility job.
+                status = existing
+            else:
+                status.update(status='ready', result=calculate(job['input']))
         except ValueError as exc:
             status.update(status='rejected', detail=str(exc))
         except Exception:

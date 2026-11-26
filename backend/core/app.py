@@ -9,7 +9,7 @@ from core.db import metadata, transaction
 from core.config import SEED_DEMO
 from core.middleware import install
 from core.queueing import broker, view
-from domain.routes import routers
+from domain.routes import blind_prefixes, blind_router, routers
 from scripts.seed_demo import seed
 
 @asynccontextmanager
@@ -28,6 +28,8 @@ install(app)
 app.include_router(auth.router)
 for router in routers:
     app.include_router(router)
+for prefix in blind_prefixes:
+    app.include_router(blind_router, prefix=prefix)
 
 @app.get('/health')
 def health():
